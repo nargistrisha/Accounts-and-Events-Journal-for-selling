@@ -1,0 +1,54 @@
+name: Build Windows package for Microsoft Store
+# Makes an .appx file to upload in Microsoft Partner Center. The Store signs it for you, so you do not need a code-signing certificate.
+# First add three repository VARIABLES (Settings > Secrets and variables > Actions > Variables) from Partner Center > Product identity:
+#   STORE_IDENTITY_NAME            e.g. 12345YourName.MyAccountsandEventsJournal   (Package/Identity/Name)
+#   STORE_PUBLISHER                e.g. CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX    (Package/Identity/Publisher)
+#   STORE_PUBLISHER_DISPLAY_NAME   e.g. Your Name                                  (Package/Properties/PublisherDisplayName)
+# The normal "Build Windows installer" workflow is not changed.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-store:
+    runs-on: windows-latest
+    env:
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+      STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Check the Store identity values exist
+        shell: bash
+        run: |
+          if [ -z "$STORE_IDENTITY_NAME" ] || [ -z "$STORE_PUBLISHER" ] || [ -z "$STORE_PUBLISHER_DISPLAY_NAME" ]; then
+            echo "::error::Add the three STORE_* repository variables first (see the top of this workflow file)."
+            exit 1
+          fi
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Build the Microsoft Store purchase helper
+        shell: bash
+        run: dotnet publish windows/store-helper/StoreHelper.csproj -c Release -o windows/store-helper/out
+      - name: Draw the app icon and the Store tile pictures
+        shell: bash
+        run: |
+          python -m pip install pillow
+          python tools/make-icons.py --web-only
+          python tools/make-store-assets.py
+      - name: Copy web app into the Windows project
+        shell: bash
+        run: cp -r index.html sw.js manifest.webmanifest privacy-policy.html icons windows/
+      - name: Build the Store package
+        working-directory: windows
+        run: |
+          npm install
+          npx electron-builder --win appx --x64 --config store-build.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-store-package
+          path: windows/dist/*.appx
