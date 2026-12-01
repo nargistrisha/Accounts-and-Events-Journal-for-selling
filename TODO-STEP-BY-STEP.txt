@@ -1,0 +1,355 @@
+==============================================================================
+ MY TO-DO LIST, STEP BY STEP
+ Accounts & Events Journal  -  Android (Google Play) and Windows (Microsoft Store)
+==============================================================================
+
+HOW TO USE THIS LIST
+  Do the parts in order. Tick each step ([ ] -> [x]) as you go.
+  "Repo" means your GitHub repository. "Actions" means the Actions tab of that repository.
+  Other guides in the repository (open them on GitHub when this list points to them):
+    SETUP-GOOGLE-SIGNIN.md       Google sign-in (one client for both apps)
+    SETUP-LICENCE-SERVER.md      free-trial server on Cloudflare
+    PLAY-BILLING-SETUP.md        Google Play products and testing
+    MS-STORE-BILLING-SETUP.md    Microsoft Store add-ons and testing
+    LICENSING.md                 UPI + licence keys for direct downloads, and "one purchase, both apps"
+    PUBLISH-TO-STORES.md         store listing texts and answers
+
+  HONEST WARNING: I (Claude) could not build the Android app, the Windows Store package,
+  or test any purchase on real devices. The code passes my browser tests and syntax checks only.
+  Expect to send me one or two error messages from the first builds. That is normal.
+
+THE BIG PICTURE (what you are building)
+  - Free download, 14-day free trial with a watermark.
+  - On day 15 a screen offers Yearly Rs 299 and Lifetime Rs 799.
+  - Google Play build: Google Play Billing (UPI, cards, net banking at Play checkout).
+  - Microsoft Store build: Microsoft Store in-app purchase.
+  - Direct-download APK and Windows .exe (your own website): UPI + licence keys you email (optional).
+  - One purchase in either store unlocks BOTH apps if the person signs in with the same Google account.
+  - During the trial: sync, backup and restore (Drive and files) are locked.
+
+==============================================================================
+ PART 1.  ACCOUNTS AND TOOLS YOU NEED (do this first; some take days)
+==============================================================================
+[ ] 1.1  GitHub account - you already have one, with your repository.
+[ ] 1.2  Install Node.js on your PC (https://nodejs.org, the LTS version). Needed once for the licence-key tool.
+[ ] 1.3  Install GitHub Desktop (https://desktop.github.com) - the easiest way to upload many files.
+[ ] 1.4  Google Play Console developer account  (https://play.google.com/console)
+         - one-time registration fee (about US$25, confirm on the sign-up screen)
+         - identity verification (ID, phone, address) can take a few days
+         - choose "Personal" if you publish as yourself
+         - IMPORTANT for personal accounts created after 13 Nov 2023: before production you must run a
+           CLOSED TEST with at least 12 testers opted in for 14 days in a row. Start finding 12 friends/family
+           with Gmail addresses NOW.
+         - Also complete the PAYMENTS PROFILE (bank account, tax details). You cannot get paid without it.
+[ ] 1.5  Microsoft Partner Center account  (https://partner.microsoft.com/dashboard)
+         - register as an Individual (free for individuals as of Sept 2025; check the sign-up screen)
+         - Microsoft may ask for identity verification
+         - complete the tax and payout profile
+[ ] 1.6  Google Cloud account (https://console.cloud.google.com) - free. For Google sign-in.
+[ ] 1.7  Cloudflare account (https://dash.cloudflare.com/sign-up) - free. For the free-trial server.
+[ ] 1.8  A public email address for customers (support). Example: yourapp.support@gmail.com.
+[ ] 1.9  Talk to an accountant about selling: sales records, GST registration thresholds, income tax,
+         and what payouts from Google and Microsoft mean for you. (I am not a tax adviser.)
+
+==============================================================================
+ PART 2.  DECIDE AND WRITE DOWN
+==============================================================================
+[ ] 2.1  App name used in both stores (suggestion: "Accounts & Events Journal"; 25 characters, fits Play's 30 limit).
+[ ] 2.2  Your name (as the publisher) and the support email.
+[ ] 2.3  Prices: Yearly Rs 299, Lifetime Rs 799 (already the defaults).
+[ ] 2.4  Do you also want a direct-download version (your own website, UPI + keys)?  It is optional.
+         If YES you also need: your UPI ID, the name on it, your QR image (icons/upi-qr.png).
+
+==============================================================================
+ PART 3.  PUT THE LATEST FILES INTO YOUR GITHUB REPOSITORY
+==============================================================================
+[ ] 3.1  Unzip HelpRegister-GitHub-Repo-updated.zip to a folder on your PC.
+         (It contains hidden items such as the folder ".github" and the file ".gitignore". Keep them.)
+[ ] 3.2  Open GitHub Desktop > File > Clone repository > pick your repository > choose a folder.
+[ ] 3.3  Copy EVERYTHING from the unzipped folder into the cloned folder (replace when asked).
+         Do not delete your repo's ".git" folder.
+[ ] 3.4  In GitHub Desktop you will see the list of changed files. Type a summary such as
+         "Update app" > click "Commit to main" > click "Push origin".
+[ ] 3.5  On github.com open your repository and check that the folders ".github/workflows", "android",
+         "windows", "licence-server", "tools" are there.
+         (Alternative without GitHub Desktop: on github.com click Add file > Upload files and drag the
+         folders in. GitHub accepts at most 100 files per upload, so do it in several rounds.)
+[ ] 3.6  NEVER upload these private files: license-private.json, trial-private.json, license-issued.csv,
+         android-signing-secrets.txt, your .keystore file. (.gitignore already blocks the first three.)
+[ ] 3.7  Repository visibility: public is easiest (free GitHub Pages for the privacy policy). If you make it
+         PRIVATE later, move the privacy policy to another public page first.
+
+==============================================================================
+ PART 4.  THE SIGNING KEY AND GITHUB SECRETS (Android builds)
+==============================================================================
+You told me earlier that you already built the APK, so these secrets probably exist. Check:
+[ ] 4.1  github.com > your repository > Settings > Secrets and variables > Actions > "Secrets" tab.
+         You must see four secrets:  KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS.
+         If any is missing, add it with "New repository secret". The values are in your private file
+         android-signing-secrets.txt (never upload that file). Keep a safe copy of helpregister-signing.keystore.
+[ ] 4.2  If you LOST the keystore: you cannot update the installed app; a new key means uninstalling the old
+         app. Do not lose it. Make two copies (cloud drive + USB stick).
+
+==============================================================================
+ PART 5.  GOOGLE SIGN-IN (one client for BOTH apps)   -  full details: SETUP-GOOGLE-SIGNIN.md
+==============================================================================
+[ ] 5.1  console.cloud.google.com > create project "Help Register".
+[ ] 5.2  APIs & Services > Library > "Google Drive API" > Enable.
+[ ] 5.3  APIs & Services > OAuth consent screen > External. Fill app name, support email, developer email,
+         privacy policy link. Scopes: drive.appdata, openid, email.
+[ ] 5.4  APIs & Services > Credentials > Create credentials > OAuth client ID > Application type "Desktop app".
+         Copy the Client ID and the Client secret. Create only ONE client. Do NOT create an Android client.
+[ ] 5.5  On github.com open  windows/google-config.json  (pencil icon = Edit) and paste the Client ID and
+         Client secret. Commit.
+[ ] 5.6  Open  android/app/src/main/res/values/google_oauth.xml  and paste the SAME Client ID and secret. Commit.
+[ ] 5.7  LATER, before you sell: change the consent screen "Publishing status" from Testing to "In production"
+         (Publish app). While it says Testing only your test users can sign in, and their sign-in expires in 7 days.
+
+==============================================================================
+ PART 6.  THE FREE-TRIAL SERVER (Cloudflare) AND YOUR KEYS   -  full details: SETUP-LICENCE-SERVER.md
+==============================================================================
+Why: it stops people restarting the trial by clearing data or reinstalling (the Windows trial depends on it;
+the Android trial uses it as an extra layer).
+[ ] 6.1  On your PC open a terminal in the unzipped folder (Windows: open the folder, click the address bar,
+         type  cmd  and press Enter). Run:
+             node tools/license-tool.js init
+         It creates two secret files (license-private.json and trial-private.json) and prints three things:
+             pub:{...}        pubTrial:{...}        a long TRIAL_PRIVATE_JWK secret
+         Copy the printed text into a safe note. BACK UP both files (never upload them).
+[ ] 6.2  Cloudflare > Workers & Pages > Create > Create Worker > name it "hr-licence" > Deploy > Edit code >
+         delete the sample > paste the whole content of  licence-server/worker.mjs  > Deploy.
+[ ] 6.3  Cloudflare > Storage & Databases > KV > Create namespace "TRIALS".
+[ ] 6.4  Your worker > Settings > Bindings > Add > KV namespace > Variable name TRIALS (capital letters) > choose
+         the namespace > Save.
+[ ] 6.5  Your worker > Settings > Variables and Secrets > Add > type Secret > name TRIAL_PRIVATE_JWK > value = the
+         long one-line secret printed in step 6.1 > Save/Deploy.
+[ ] 6.6  Copy your worker address (looks like https://hr-licence.YOURNAME.workers.dev). Open it in a browser;
+         you should see {"ok":true,"service":"trial-server"}.
+
+==============================================================================
+ PART 7.  EDIT THE APP SETTINGS BLOCK  (index.html)
+==============================================================================
+[ ] 7.1  github.com > your repository > open index.html > click the pencil (Edit). Press Ctrl+F and search
+         for   LICENSE SETTINGS   . You will see a block starting with   const LIC={
+[ ] 7.2  Change these lines (keep the commas and quotes):
+             trialDays:14,
+             phrase:'FREE TRIAL · Subscribe to remove this mark',     <- your watermark words
+             appName:'Accounts & Events Journal',
+             upi:'yourname@bank', payee:'Your Name',                  <- ONLY for direct-download sales
+             prices:{yearly:299,lifetime:799},
+             email:'YOUR-EMAIL@example.com', whatsapp:'',             <- your support email / WhatsApp (digits only)
+             pub:{...paste the pub line from step 6.1...},
+             pubTrial:{...paste the pubTrial line...},
+             server:'https://hr-licence.YOURNAME.workers.dev',       <- from step 6.6, no slash at the end
+             crossDays:90,
+             allowWeb:false
+[ ] 7.3  Important: with  pub  filled in, EVERY build (also the direct APK and .exe) enforces the trial.
+         With  pub:null  the direct builds would be completely free and unlimited. Fill it in.
+[ ] 7.4  Click "Commit changes".  Then open sw.js and raise VERSION by one (for example 'v38' -> 'v39'). Commit.
+[ ] 7.5  (Direct sales only) Upload your UPI QR picture as  icons/upi-qr.png  (square PNG):
+         Add file > Upload files, inside the icons folder.
+
+==============================================================================
+ PART 8.  PRIVACY POLICY  (both stores require a public link)
+==============================================================================
+[ ] 8.1  Edit  privacy-policy.html  on GitHub. Replace  YOUR NAME  and  YOUR-EMAIL@example.com  (3 places). Commit.
+[ ] 8.2  Settings > Pages > Source: GitHub Actions. Then Actions > "Deploy web app (GitHub Pages)" > Run workflow
+         (it also runs automatically after a change).
+[ ] 8.3  Your policy address is  https://YOUR-USERNAME.github.io/YOUR-REPO/privacy-policy.html .
+         Open it in a browser and check it loads. Write the address down: you need it in BOTH stores
+         and in the Google consent screen (step 5.3).
+         (The web copy of the app at the same address will only say "Please use the app" once licensing is on.)
+
+==============================================================================
+ PART 9.  BUILD THE FILES WITH GITHUB ACTIONS   (the heart of publishing)
+==============================================================================
+HOW TO RUN ANY WORKFLOW (the same every time)
+  a) github.com > your repository > click the "Actions" tab.
+  b) In the LEFT list click the workflow name (names are given below).
+  c) On the right click the grey "Run workflow" button > keep branch "main" > click the green "Run workflow".
+  d) Refresh after a few seconds. A yellow circle = running. Green tick = success. Red cross = failed.
+  e) Click the run (its title) > scroll to "Artifacts" at the bottom > click the file name to download a zip.
+     Unzip it to get your .apk / .aab / .exe / .appx file.
+  f) If it FAILED: click the red run > click the failed job > expand the red step > copy the last 20 lines of
+     the error and send them to me (or a screenshot).
+
+9A. BUILD 1: ANDROID APK  (for testing on your own phone, and for direct download)
+  Workflow name:  Build Android APK        Result: HelpRegister.apk (artifact "android-apk")
+[ ] 9A.1  Run it as above. If it stops with "The signing secrets are missing" go back to Part 4.
+[ ] 9A.2  Copy the .apk to your phone and install it (allow "install unknown apps" for your file manager).
+          If an older version is installed with the same key, it updates over it and keeps your data.
+[ ] 9A.3  Open it: you should see the "Free trial · 14 days left" pill and a faint watermark.
+          Do the sign-in test in Part 10.
+
+9B. BUILD 2: ANDROID APP BUNDLE (.aab) FOR GOOGLE PLAY
+  Workflow name:  Build Android AAB for Google Play     Result: HelpRegister.aab (artifact "android-aab")
+  It builds for Android 16 (API 36) with Google Play Billing switched on. Your normal APK workflow is not changed.
+[ ] 9B.1  Run it. It takes a few minutes. It uses the same four signing secrets.
+[ ] 9B.2  Download HelpRegister.aab. This is the ONLY file you upload to Google Play (Play does not take APKs).
+[ ] 9B.3  Expand the last step "Show the signing key" in the run log and note the SHA-256 fingerprint.
+[ ] 9B.4  Never upload the plain APK (Build 1) to Google Play - it has no Play Billing.
+
+9C. BUILD 3: WINDOWS INSTALLER (.exe) FOR DIRECT DOWNLOAD / TESTING
+  Workflow name:  Build Windows installer     Result: "windows-installer" artifact with an .exe
+[ ] 9C.1  Run it, download, unzip, double-click the .exe to install. First start shows the trial.
+[ ] 9C.2  (Direct sales only) This version sells with UPI + licence keys. It does not use the Microsoft Store.
+[ ] 9C.3  Do NOT upload this installer to the Microsoft Store.
+
+9D. BUILD 4: WINDOWS PACKAGE (.appx) FOR THE MICROSOFT STORE
+  Workflow name:  Build Windows package for Microsoft Store     Result: "windows-store-package" artifact (.appx)
+  Before the FIRST run, do the Partner Center steps in Part 12 (steps 12.1 to 12.4) so you know the three values.
+[ ] 9D.1  github.com > repository > Settings > Secrets and variables > Actions > the "Variables" tab (NOT Secrets)
+          > "New repository variable". Create these three, with the values copied exactly from
+          Partner Center > your app > Product management > Product identity:
+              STORE_IDENTITY_NAME            (Package/Identity/Name)          e.g. 12345YourName.AccountsEventsJournal
+              STORE_PUBLISHER                (Package/Identity/Publisher)     starts with CN=
+              STORE_PUBLISHER_DISPLAY_NAME   (PublisherDisplayName)
+[ ] 9D.2  Open windows/package.json and raise "version" for every new upload (1.0.0 -> 1.0.1 -> 1.0.2 ...).
+          The Store rejects an upload whose version is not higher.
+[ ] 9D.3  Run the workflow. It first builds the small helper program "StoreHelper" (needed for purchases),
+          then the package. If the step "Build the Microsoft Store purchase helper" fails, send me the error.
+[ ] 9D.4  Download the .appx. You will upload it to Partner Center in Part 12.
+
+TROUBLESHOOTING THE BUILDS
+  - "signing secrets are missing"  -> Part 4.
+  - Red cross on the step "Build the app bundle"  -> copy the last lines of the log and send them to me.
+  - Build is green but app shows "Google sign-in is not set up"  -> you did not paste the client ID/secret (Part 5).
+  - App shows "Please use the app" on Android/Windows -> licensing is on but the device ID is unavailable; send me details.
+  - Android says "App not installed" -> an app with a different signing key is installed. Back up, uninstall it, install again.
+
+==============================================================================
+ PART 10.  TEST ON REAL DEVICES BEFORE SUBMITTING
+==============================================================================
+Android phone (from the APK of 9A):
+[ ] 10.1  Trial pill and watermark are visible.
+[ ] 10.2  Settings > Google account > Sign in with Google. The browser opens, you approve, you tap "Tap here to go
+          back to the app". Your email appears.  (Tell me if it says "took too long".)
+[ ] 10.3  During the trial: Sync, Back up and Restore show the lock message. File backup also locked. 
+[ ] 10.4  Change the date on the phone back by a month: the app must NOT give you extra days.
+          Put the date back to automatic afterwards.
+[ ] 10.5  Clear the app's data (Settings > Apps > the app > Storage > Clear data), open the app again: the trial
+          should still show the same days left once the phone is online (this is the trial server working).
+Windows PC (from the .exe of 9C):
+[ ] 10.6  Same checks: trial pill, locks, sign-in (browser opens, then "Signed in" page).
+[ ] 10.7  Sync test: sign in with the SAME Google account on phone and PC. After unlocking (a test purchase or a build
+          with licensing off), make a change on one device and press Sync on the other. Also check
+          Settings > Restore > "Show copies in Drive" on the PC shows the phone's backup.
+          If the PC cannot see the phone's data, STOP and tell me: it means the two apps do not share one Drive folder.
+
+==============================================================================
+ PART 11.  GOOGLE PLAY CONSOLE  -  full details: PLAY-BILLING-SETUP.md, PUBLISH-TO-STORES.md
+==============================================================================
+[ ] 11.1  Play Console > Create app: name, default language English, App (not Game), FREE, accept declarations.
+[ ] 11.2  Release > Testing > Internal testing > Create new release > upload HelpRegister.aab (Part 9B).
+          On the first upload choose "Let Google manage and protect your app signing key" (recommended).
+          Add yourself in the Testers tab (create an email list). Save and publish to internal testing.
+[ ] 11.3  Monetize > Products > In-app products > Create product:
+              Product ID  journal_lifetime_unlock   (exactly)
+              Name        Lifetime unlock           Price Rs 799         Status: Active
+[ ] 11.4  Monetize > Products > Subscriptions > Create subscription:
+              Product ID  journal_yearly_premium    (exactly)
+              Name        Yearly premium
+              Add a base plan: auto-renewing, billing period Yearly, price Rs 299, then Activate.
+              Do NOT add a free-trial offer (the app has its own 14-day trial).
+[ ] 11.5  Setup > License testing: add your own Gmail so test purchases cost nothing.
+[ ] 11.6  Install the app from the internal-testing link (billing does NOT work for apps installed from a file).
+          Test: trial screen; day-15 screen (ask me for a test build that starts on day 15, or wait);
+          buy Lifetime with the test account; uninstall and reinstall; it should unlock again.
+[ ] 11.7  Fill "App content": privacy policy link; Ads = No; target audience 18+; content rating questionnaire
+          (answer honestly: in-app purchases yes); Data safety (see PUBLISH-TO-STORES.md section 1.6; declare:
+          approximate location optional, Google sign-in optional, purchase history, device ID if you use the trial
+          server); "Financial features" = none of the listed ones; news/government/health = No.
+[ ] 11.8  Store listing: title, short description (80 characters), full description, app icon 512x512 (icons/icon-512.png),
+          feature graphic 1024x500, at least 2 phone screenshots (4 to 8 is better). Category: Finance or Productivity.
+[ ] 11.9  Closed test (needed for personal accounts): Release > Testing > Closed testing > create a release with
+          the same .aab > add a list of at least 12 testers' Gmail addresses > share the opt-in link with them.
+          They must OPT IN and INSTALL, and stay opted in for 14 days in a row.
+[ ] 11.10 After 14 days: Dashboard > "Apply for production" and answer the questions. Google reviews (usually a few days).
+[ ] 11.11 When approved: Production > Create new release > upload the .aab > choose countries > roll out.
+[ ] 11.12 Later updates: run "Build Android AAB for Google Play" again (the version number rises by itself) and
+          upload the new .aab to a new release.
+
+==============================================================================
+ PART 12.  MICROSOFT PARTNER CENTER (Microsoft Store)   -  full details: MS-STORE-BILLING-SETUP.md
+==============================================================================
+[ ] 12.1  Partner Center > Apps and games > New product > "MSIX or PWA app" > reserve your app name (must be unique).
+[ ] 12.2  Product management > Product identity: copy the three values -> repository VARIABLES (step 9D.1).
+[ ] 12.3  Create the ADD-ONS (left menu of your app > Add-ons > Create new add-on):
+              Durable add-on     Product ID  journal_lifetime_unlock   Price Rs 799
+              Subscription add-on  Product ID  journal_yearly_premium  Billing period 1 year, Price Rs 299,
+                                   NO free-trial period
+          Fill their store listing text ("Lifetime unlock", "Yearly premium") and submit them. They must be
+          certified before they can be sold.
+[ ] 12.4  Run the build "Build Windows package for Microsoft Store" (Part 9D) and download the .appx.
+[ ] 12.5  Create the submission:
+              Pricing and availability: FREE (the app is free to download; purchases are add-ons). Choose markets.
+              Properties: category Finance or Productivity; privacy policy URL (Part 8); support contact.
+              Age ratings: answer the questionnaire.
+              Packages: upload the .appx.
+              Store listings: name, descriptions (same as Google Play), screenshots (PNG, 1366x768 or larger),
+              logo (icons/icon-512.png).
+              Do NOT tick the "third-party purchase" checkbox: this build sells through the Store.
+              Notes for certification (paste something like):
+                "The app is free with a 14-day trial. Premium features (sync, backup/restore) and continued use
+                 after the trial are unlocked by two add-ons: journal_lifetime_unlock (durable) and
+                 journal_yearly_premium (subscription). A Google account is optional and used only for sync
+                 into the user's own hidden Google Drive app folder."
+[ ] 12.6  Submit for certification. You get an email. Normally within about 3 business days.
+[ ] 12.7  After it is published, install the app FROM THE STORE on a PC (Microsoft says purchases and trials only
+          work for the Store version) and test: trial screen, buy Lifetime, close and reopen, check it unlocks.
+          If the purchase says "could not reach the Microsoft Store", send me the message.
+[ ] 12.8  Updates: raise "version" in windows/package.json, run the Store workflow, create a new submission, upload.
+
+==============================================================================
+ PART 13.  TEST "ONE PURCHASE UNLOCKS BOTH APPS"
+==============================================================================
+[ ] 13.1  Buy Lifetime in ONE store (for example Google Play on the phone).
+[ ] 13.2  On the PC sign in with the SAME Google account in the app. Within a minute (or tap
+          "I already bought on my other device") the PC app should unlock.
+[ ] 13.3  Reverse: buy in the Microsoft Store and check the phone unlocks.
+[ ] 13.4  Remember: a yearly purchase keeps the other app unlocked for 90 days after the buying app last confirmed it.
+          If a yearly subscriber uses only the other app, they must open the buying app once in a while.
+
+==============================================================================
+ PART 14.  DIRECT SALES (OPTIONAL: your own website, UPI + licence keys)   -  details: LICENSING.md
+==============================================================================
+[ ] 14.1  Put the APK (9A) and installer (9C) on your website or share them privately.
+[ ] 14.2  For each buyer: they pay your UPI ID, send you the screenshot AND their Device ID (shown on their unlock screen).
+[ ] 14.3  Make their key on your PC:
+              node tools/license-tool.js issue --name "Ravi Kumar" --device C334-9579-4BB0-F177 --plan yearly
+          (use --plan lifetime for Lifetime). Email them the line that starts with HR1.
+[ ] 14.4  The buyer pastes it on the unlock screen (or Settings > Subscription) and taps Activate.
+[ ] 14.5  The key works ONLY on that device. A new phone/PC needs a new key. Your list is license-issued.csv (private).
+
+==============================================================================
+ PART 15.  AFTER LAUNCH
+==============================================================================
+[ ] 15.1  Reply to reviews and support emails. Keep your support email in the privacy policy working.
+[ ] 15.2  Keep your signing keystore, GitHub secrets, license-private.json and trial-private.json backed up for good.
+[ ] 15.3  If you add a feature that sends data anywhere new, update privacy-policy.html and both stores' data forms.
+[ ] 15.4  Releasing an update:
+              edit files on GitHub (or GitHub Desktop) -> raise sw.js VERSION -> raise windows/package.json version ->
+              run the AAB workflow and the Store workflow -> upload the new files to each store.
+[ ] 15.5  Keep records of every sale and payout for tax. Pay tax as your accountant advises.
+
+==============================================================================
+ PART 16.  KNOWN RISKS AND OPEN POINTS (tell me if any of these happen)
+==============================================================================
+ 1. Android Google sign-in uses a "loopback" flow with a Desktop-type client. Google officially supports this
+    only for Desktop clients, and some phones may pause the app while the browser is open ("took too long").
+    If it fails, I can switch to a web-redirect fallback.
+ 2. The Windows Store purchase helper (StoreHelper.exe) has never been compiled or run. It must work with the
+    app's Store identity; I expect to fix small things after your first Store build.
+ 3. Google Play Billing code is untested on a real phone. Expect small fixes after your first internal test.
+ 4. Purchases are trusted from the device (no server check). Fine for a small app; a determined hacker can bypass.
+ 5. The "one purchase, both apps" note lives in the user's own Drive folder; it is only as strong as the app itself.
+ 6. A new phone/PC (or factory reset) is a new device ID: its trial starts again unless the same server record applies.
+ 7. Store fees: Google Play and Microsoft keep a percentage of each sale (check the current rate in each console).
+ 8. Rules change. Re-read the current Google Play and Microsoft Store policies before each submission.
+
+==============================================================================
+ QUICK ORDER CHEAT SHEET
+==============================================================================
+  Accounts (Part 1)  ->  Upload files (3)  ->  Secrets (4)  ->  Google sign-in (5)  ->  Trial server + keys (6)
+  ->  Edit settings (7)  ->  Privacy policy (8)  ->  Build 9A, test on phone (10)  ->  Build 9B -> Play (11)
+  ->  Partner Center add-ons (12.1-12.3)  ->  Build 9D -> Store (12)  ->  Test both-apps unlock (13)

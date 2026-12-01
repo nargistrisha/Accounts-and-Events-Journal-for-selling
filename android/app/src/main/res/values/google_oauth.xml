@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paste the Client ID and Client secret of your ONE Google Cloud "Desktop app" OAuth client here.
+         The Windows app uses the same client (windows/google-config.json). See SETUP-GOOGLE-SIGNIN.md. -->
+    <string name="google_client_id" translatable="false">PASTE-YOUR-DESKTOP-CLIENT-ID.apps.googleusercontent.com</string>
+    <string name="google_client_secret" translatable="false">PASTE-YOUR-DESKTOP-CLIENT-SECRET</string>
+</resources>

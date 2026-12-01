@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' }
+// Every build gets a higher number than the one before, so Android accepts it as an UPDATE of the installed app.
+def buildMinutes = (int) (System.currentTimeMillis() / 60000L)
+def buildStamp = new Date().format('yyyyMMdd.HHmm')
+android {
+    namespace 'com.householdhelp.register'
+    // The Google Play build passes -PcompileApi=36 -PtargetApi=36 (see .github/workflows/build-android-play.yml).
+    compileSdk ((project.findProperty('compileApi') ?: '34') as int)
+    defaultConfig {
+        applicationId "com.householdhelp.register"
+        minSdk 29
+        targetSdk ((project.findProperty('targetApi') ?: '34') as int)
+        versionCode buildMinutes
+        versionName "1.0.${buildStamp}"
+        // The Google Play build is made with -PplayBilling=true (see build-android-play.yml). Other builds have no Play Billing.
+        buildConfigField 'boolean', 'PLAY_BILLING', project.hasProperty('playBilling') ? 'true' : 'false'
+    }
+    // Every build is signed with the SAME private key, which lives in GitHub Secrets (never in the repository).
+    // The workflow rebuilds the key file from the secrets and passes the passwords in as environment variables.
+    // A different key on each build is what made Android say "a previous version already exists - conflict".
+    // Building on your own computer without those variables works too, but then the APK gets a different key.
+    if (System.getenv('KEYSTORE_PASSWORD')) {
+        signingConfigs {
+            debug {
+                storeFile file(System.getenv('KEYSTORE_PATH') ?: 'ci-signing.keystore')
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS') ?: 'helpregister'
+                keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD')
+            }
+            release {
+                storeFile file(System.getenv('KEYSTORE_PATH') ?: 'ci-signing.keystore')
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS') ?: 'helpregister'
+                keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_PASSWORD')) signingConfig signingConfigs.release
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'com.android.billingclient:billing:8.3.0'   // Google Play Billing (only used when PLAY_BILLING is on)
+    implementation 'androidx.core:core:1.12.0'   // FileProvider (camera pictures for receipts)
+}

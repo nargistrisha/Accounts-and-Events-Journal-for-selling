@@ -1,0 +1,40 @@
+BUILDING THE ANDROID APP (My Accounts & Household)
+================================================
+
+1. ONE-TIME: put the signing key in GitHub Secrets
+   Android only installs an APK as an UPDATE when it is signed with the same private key as the installed app.
+   The key is NOT stored in the repository. It lives in your repository's Secrets:
+   GitHub > your repository > Settings > Secrets and variables > Actions > New repository secret, then add
+       KEYSTORE_BASE64    (the long text)
+       KEYSTORE_PASSWORD
+       KEY_PASSWORD
+       KEY_ALIAS          (helpregister)
+   The exact values are in the private file  android-signing-secrets.txt  that came with this project (never upload that file).
+   Keep a private copy of helpregister-signing.keystore too. If the key is lost, the installed app has to be uninstalled once.
+
+2. BUILD
+   GitHub > Actions > "Build Android APK" > Run workflow.  When it finishes, download HelpRegister.apk from the run page (Artifacts).
+   The build stops with a clear message if a secret is missing.
+
+3. INSTALL
+   The first time after a key change: Settings > Backup and restore (inside the app) > back up, uninstall the old app,
+   install the new APK, then restore the backup. After that every new APK simply installs over the old one and keeps your data.
+
+PERMISSIONS (what Android may ask on the phone)
+   Location (approximate)  Asked only when you use "my location" for the weather. You can say No and type a place instead.
+   Fingerprint / screen lock  For the app lock. No pop-up is needed.
+   Internet                Google Drive sync/backup and weather.
+   Camera                  NOT requested. "Take photo" for a receipt opens your phone's own camera app.
+   Storage                 NOT requested. Backups and CSV files are saved into Downloads > Help Register.
+   Notifications           Not used.
+
+ICON AND NAME
+   The name on the home screen is "Accounts & Events Journal".
+   The icon is a big gold rupee coin and a thick purple ribbon with glitter that carries the words "Accounts" and "& Events".
+   Those two lines come from  icon-config.json  at the top of the repository ("line1" and "line2", up to 12 letters each).
+   Open that file on GitHub, change the words, save, and run the build again.
+   Inside the app (Android only): Settings > App icon lets you switch the background between 6 colours:
+   bright green (default), gold, blue, orange, rose and night.
+
+VERSION NUMBER
+   Every build gets a higher version number automatically, so Android treats it as an update.

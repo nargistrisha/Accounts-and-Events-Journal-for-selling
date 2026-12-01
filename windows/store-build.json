@@ -1,0 +1,17 @@
+{
+  "appId": "com.householdhelp.register",
+  "productName": "My Accounts and Events Journal",
+  "files": ["main.js", "preload.js", "google-config.json", "index.html", "privacy-policy.html", "sw.js", "manifest.webmanifest", "icons/**/*"],
+  "extraResources": [{ "from": "store-helper/out/StoreHelper.exe", "to": "StoreHelper.exe" }],
+  "win": { "icon": "build/icon.png", "target": ["appx"] },
+  "appx": {
+    "identityName": "${env.STORE_IDENTITY_NAME}",
+    "publisher": "${env.STORE_PUBLISHER}",
+    "publisherDisplayName": "${env.STORE_PUBLISHER_DISPLAY_NAME}",
+    "displayName": "My Accounts and Events Journal",
+    "applicationId": "HelpRegister",
+    "backgroundColor": "#0e7c66",
+    "languages": ["en-US"],
+    "showNameOnTiles": false
+  }
+}

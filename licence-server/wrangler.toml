@@ -1,0 +1,8 @@
+# Only needed if you deploy from the command line (npx wrangler deploy). The dashboard route in SETUP-LICENCE-SERVER.md needs no file.
+name = "hr-licence"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "TRIALS"
+id = "PASTE-YOUR-KV-NAMESPACE-ID"
