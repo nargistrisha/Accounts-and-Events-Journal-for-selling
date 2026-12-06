@@ -1,0 +1,38 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Draw the app icon (letters come from icon-config.json)
+        shell: bash
+        run: |
+          python -m pip install pillow
+          python tools/make-icons.py --web-only
+      - name: Copy web app into the Windows project
+        shell: bash
+        run: cp -r index.html sw.js manifest.webmanifest privacy-policy.html icons windows/
+      - name: Build installer
+        working-directory: windows
+        run: |
+          npm install
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: windows/dist/*.exe
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: windows/dist/*.exe
