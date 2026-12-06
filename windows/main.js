@@ -10,6 +10,15 @@ let win;
 
 // App icon colour (Settings > App icon). Saved in the app's own data folder.
 const ICON_NAMES = ['green', 'gold', 'blue', 'orange', 'rose', 'night'];
+// Keep the app's saved data where it already is, even though the app name changed (Electron names its data folder after the app).
+(function pinUserData() {
+  try {
+    const base = app.getPath('appData');
+    const names = ['My Accounts and Events Journal', 'household-help-register', 'Daily Expenses and Events Journal'];
+    for (const n of names) { if (fs.existsSync(path.join(base, n))) { app.setPath('userData', path.join(base, n)); return; } }
+    app.setPath('userData', path.join(base, names[0]));
+  } catch (e) {}
+})();
 const iconFile = () => path.join(app.getPath('userData'), 'app-icon.json');
 function getIconName() {
   try { const v = JSON.parse(fs.readFileSync(iconFile(), 'utf8')).v; if (ICON_NAMES.includes(v)) return v; } catch (e) {}
@@ -44,7 +53,7 @@ function Await($op, $type) {
 }
 $a = Await ([Windows.Security.Credentials.UI.UserConsentVerifier]::CheckAvailabilityAsync()) ([Windows.Security.Credentials.UI.UserConsentVerifierAvailability])
 if ("$a" -ne 'Available') { Write-Output "UNAVAILABLE:$a"; exit 0 }
-$r = Await ([Windows.Security.Credentials.UI.UserConsentVerifier]::RequestVerificationAsync('Unlock Household Help Register')) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
+$r = Await ([Windows.Security.Credentials.UI.UserConsentVerifier]::RequestVerificationAsync('Unlock Daily Expenses and Events Journal')) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
 Write-Output "RESULT:$r"
 `;
 const PS_ENC = Buffer.from(PS, 'utf16le').toString('base64');

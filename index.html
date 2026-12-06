@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Household Help Register</title>
+<title>Daily Expenses and Events Journal</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e7c66"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--tz:1;--fb:"Trebuchet MS",Verdana,system-ui,sans-serif;--fh:Georgia,serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f4;--card:#fff;--ink:#16302b;--mut:#5d716c;--ln:#d5e0db;--pri:#0e7c66;--pri2:#0a5e4d;--p:#d7f0e4;--pt:#0b6b3f;--a:#fbe0d6;--at:#a8380f;--h:#fdeec4;--ht:#7a5400;--hol:#d92d20;--holt:#fff}
@@ -341,7 +341,7 @@ MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
 money=n=>window.mFmt?mFmt(n):'₹'+Math.round(n).toLocaleString('en-IN'),dim=(y,m)=>new Date(y,m,0).getDate(),
 key=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),
 fd=s=>s?(window.mFd?mFd(s):s.slice(8,10)+'-'+s.slice(5,7)+'-'+s.slice(0,4)):'';
-const DEF=()=>({label:'Household Help Register',logo:'',people:[],att:{},pay:[],hol:[],extra:[],pl:[],jr:[],cj:[],cp:[],cjb:[],cpb:[],at:{},nt:{},nat:{},del:{},lbt:0});
+const DEF=()=>({label:'Daily Expenses and Events Journal',logo:'',people:[],att:{},pay:[],hol:[],extra:[],pl:[],jr:[],cj:[],cp:[],cjb:[],cpb:[],at:{},nt:{},nat:{},del:{},lbt:0});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=DEF()}
 const now=new Date(),ui={tab:'att',pid:'',mon:now.getFullYear()+'-'+pad(now.getMonth()+1),ry:now.getFullYear(),rt:'month',rp:'all',edit:null};
 const LK=K+'-look',PRE=['#0e7c66','#1d4ed8','#6d28d9','#be185d','#c2410c','#0f766e','#334155','#b91c1c','#a16207'];
@@ -392,7 +392,7 @@ const FZ=(()=>{try{return JSON.parse(localStorage.getItem(K+'-fold')||'{}')}catc
 const LIC={
  trialDays:14,                                        // free trial length
  phrase:'FREE TRIAL · Subscribe to remove this mark', // watermark text shown during the trial
- appName:'Accounts & Events Journal',
+ appName:'Daily Expenses and Events Journal',
  upi:'yourname@bank', payee:'Your Name',              // your UPI ID and the name on it
  prices:{yearly:299,lifetime:799},                    // rupees (the Google Play build shows the prices set in Play Console)
  email:'YOUR-EMAIL@example.com', whatsapp:'',         // where buyers send their payment proof (whatsapp: digits with country code, e.g. 919876543210)
@@ -628,7 +628,7 @@ function stats(p,y,m,at0){const H=hm(),a=at0||S.att[p.id]||{};let pr=0,ab=0,hf=0
 const exd=(id,k)=>(S.extra||[]).filter(x=>x.pid==id&&x.date==k).reduce((s,x)=>s+ +x.amt,0);
 const TABS=[['att','Attendance'],['pay','Payments'],['ppl','People'],['hol','Holidays'],['pl','Planner'],['jr','Journal'],['rep','Reports'],['set','Settings']];
 function go(t){if(t=='set')return navTo('ms');if(t!=ui.tab&&!lose())return;ui.tab=t;ui.edit=null;draw()}
-function brand(){$('#hn').textContent=S.label;document.title=S.label;const l=$('#hl');l.style.display=S.logo?'block':'none';if(S.logo)l.src=S.logo}
+function brand(){if(S.label==='Household Help Register')S.label='Daily Expenses and Events Journal';$('#hn').textContent=S.label;document.title=S.label;const l=$('#hl');l.style.display=S.logo?'block':'none';if(S.logo)l.src=S.logo}
 function draw(){if(window.mSw)mSw();if(ui.mode=='money'&&window.mDraw)return mDraw();brand();window.navDraw&&navDraw();
  if(!ui.pid||!P(ui.pid))ui.pid=S.people[0]?.id||'';
  const ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur&&$('#m').contains(ae)&&!window.__lv){window.__lv=1;try{ae.blur()}catch(e){}window.__lv=0}
@@ -1423,7 +1423,7 @@ const bkHhData=()=>({format:BKH,v:1,exported:new Date().toISOString(),data:JSON.
 bkMoneyData=()=>{try{mFlush()}catch(e){}return mExport()},
 bkAllData=()=>{try{mFlush()}catch(e){}return{format:BKF,v:1,exported:new Date().toISOString(),money:mExport(),household:JSON.parse(JSON.stringify(S))}};
 function bkParts(x){if(!x||typeof x!='object')return null;if(x.format==BKF)return{m:x.money||null,h:x.household||null};if(x.format==MFMT)return{m:x,h:null};if(x.format==BKH)return{m:null,h:x.data||null};if(Array.isArray(x.people))return{m:null,h:x};return null}
-async function bkApply(x,scope){if(!licPremium())return licLocked();const p=bkParts(x);if(!p)return toast('That is not a Help Register backup file.');
+async function bkApply(x,scope){if(!licPremium())return licLocked();const p=bkParts(x);if(!p)return toast('That is not a Daily Expenses and Events Journal backup file.');
  if(scope=='money'&&!p.m)return toast('This backup has no Money data.');if(scope=='hh'&&!p.h)return toast('This backup has no Household data.');
  const m=scope=='hh'?null:p.m,h=scope=='money'?null:p.h;if(!m&&!h)return toast('This backup has nothing to restore here.');
  if(m&&!(m.format==MFMT&&Array.isArray(m.records)))return toast('The Money part of this file is damaged.');if(h&&!Array.isArray(h.people))return toast('The Household part of this file is damaged.');

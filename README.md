@@ -1,6 +1,6 @@
-# Household Help Register
+# Daily Expenses and Events Journal
 
-Attendance, payments, planner and journal for household help. One HTML file, installable as an app.
+Money tracker, events journal and a household help register (attendance, payments, planner). One HTML file, installable as an app.
 
 ## Use it online / install as an app (GitHub Pages)
 After enabling Pages (Settings > Pages > Deploy from a branch > `main` / root), open

@@ -1,4 +1,4 @@
-BUILDING THE ANDROID APP (My Accounts & Household)
+BUILDING THE ANDROID APP (Daily Expenses and Events Journal)
 ================================================
 
 1. ONE-TIME: put the signing key in GitHub Secrets
@@ -25,12 +25,12 @@ PERMISSIONS (what Android may ask on the phone)
    Fingerprint / screen lock  For the app lock. No pop-up is needed.
    Internet                Google Drive sync/backup and weather.
    Camera                  NOT requested. "Take photo" for a receipt opens your phone's own camera app.
-   Storage                 NOT requested. Backups and CSV files are saved into Downloads > Help Register.
+   Storage                 NOT requested. Backups and CSV files are saved into Downloads > Daily Expenses and Events Journal.
    Notifications           Not used.
 
 ICON AND NAME
-   The name on the home screen is "Accounts & Events Journal".
-   The icon is a big gold rupee coin and a thick purple ribbon with glitter that carries the words "Accounts" and "& Events".
+   The name on the home screen is "Daily Expenses and Events Journal".
+   The icon is a big gold rupee coin and a thick purple ribbon with glitter that carries the words "Expenses" and "& Events".
    Those two lines come from  icon-config.json  at the top of the repository ("line1" and "line2", up to 12 letters each).
    Open that file on GitHub, change the words, save, and run the build again.
    Inside the app (Android only): Settings > App icon lets you switch the background between 6 colours:

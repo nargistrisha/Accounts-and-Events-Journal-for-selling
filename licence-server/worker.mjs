@@ -1,4 +1,4 @@
-// Free-trial server for Accounts & Events Journal (Cloudflare Worker).
+// Free-trial server for Daily Expenses and Events Journal (Cloudflare Worker).
 // It remembers the FIRST time each device asked for a trial and always hands back that same trial,
 // so reinstalling the app or clearing its data cannot restart the free trial.
 // It stores only: the Device ID (a scrambled code, not a name or phone number), the start date, the platform,

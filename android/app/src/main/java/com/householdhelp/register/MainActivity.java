@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
             return;
         }
         BiometricPrompt.Builder b = new BiometricPrompt.Builder(this)
-            .setTitle("Unlock Help Register")
+            .setTitle("Unlock Daily Expenses and Events Journal")
             .setSubtitle("Use your fingerprint");
         if (Build.VERSION.SDK_INT >= 30) {
             b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK

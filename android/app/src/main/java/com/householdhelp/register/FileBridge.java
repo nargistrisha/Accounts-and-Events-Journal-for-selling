@@ -17,7 +17,7 @@ import java.io.OutputStream;
 
 /**
  * Lets the web app save a file (backup, CSV, attached document) into the phone's
- * Downloads folder, inside a "Help Register" sub-folder. Needs no storage permission
+ * Downloads folder, inside a "Daily Expenses and Events Journal" sub-folder. Needs no storage permission
  * (Android 10 and newer, which this app already requires).
  * Called from the page as AndroidFiles.save(fileName, mimeType, base64Data).
  */
@@ -37,7 +37,7 @@ public class FileBridge {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
             v.put(MediaStore.Downloads.MIME_TYPE, (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime);
-            v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Help Register");
+            v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Daily Expenses and Events Journal");
             v.put(MediaStore.Downloads.IS_PENDING, 1);
             Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             if (uri == null) return false;
@@ -57,7 +57,7 @@ public class FileBridge {
             final String shown = safe;
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override public void run() {
-                    Toast.makeText(ctx, "Saved in Downloads/Help Register: " + shown, Toast.LENGTH_LONG).show();
+                    Toast.makeText(ctx, "Saved in Downloads/Daily Expenses and Events Journal: " + shown, Toast.LENGTH_LONG).show();
                 }
             });
             return true;

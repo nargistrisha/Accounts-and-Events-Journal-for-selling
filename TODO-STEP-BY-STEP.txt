@@ -1,6 +1,6 @@
 ==============================================================================
  MY TO-DO LIST, STEP BY STEP
- Accounts & Events Journal  -  Android (Google Play) and Windows (Microsoft Store)
+ Daily Expenses and Events Journal  -  Android (Google Play) and Windows (Microsoft Store)
 ==============================================================================
 
 HOW TO USE THIS LIST
@@ -54,7 +54,8 @@ THE BIG PICTURE (what you are building)
 ==============================================================================
  PART 2.  DECIDE AND WRITE DOWN
 ==============================================================================
-[ ] 2.1  App name used in both stores (suggestion: "Accounts & Events Journal"; 25 characters, fits Play's 30 limit).
+[ ] 2.1  App name: "Daily Expenses and Events Journal" (33 characters). Use it in the Microsoft Store (reserve this exact name).
+         Google Play titles are limited to 30 characters, so in Play Console type a shorter title: "Daily Expenses & Events".
 [ ] 2.2  Your name (as the publisher) and the support email.
 [ ] 2.3  Prices: Yearly Rs 299, Lifetime Rs 799 (already the defaults).
 [ ] 2.4  Do you also want a direct-download version (your own website, UPI + keys)?  It is optional.
@@ -134,7 +135,7 @@ the Android trial uses it as an extra layer).
 [ ] 7.2  Change these lines (keep the commas and quotes):
              trialDays:14,
              phrase:'FREE TRIAL · Subscribe to remove this mark',     <- your watermark words
-             appName:'Accounts & Events Journal',
+             appName:'Daily Expenses and Events Journal',
              upi:'yourname@bank', payee:'Your Name',                  <- ONLY for direct-download sales
              prices:{yearly:299,lifetime:799},
              email:'YOUR-EMAIL@example.com', whatsapp:'',             <- your support email / WhatsApp (digits only)
@@ -239,7 +240,7 @@ Windows PC (from the .exe of 9C):
 ==============================================================================
  PART 11.  GOOGLE PLAY CONSOLE  -  full details: PLAY-BILLING-SETUP.md, PUBLISH-TO-STORES.md
 ==============================================================================
-[ ] 11.1  Play Console > Create app: name, default language English, App (not Game), FREE, accept declarations.
+[ ] 11.1  Play Console > Create app: name (max 30 characters: "Daily Expenses & Events"), default language English, App (not Game), FREE, accept declarations.
 [ ] 11.2  Release > Testing > Internal testing > Create new release > upload HelpRegister.aab (Part 9B).
           On the first upload choose "Let Google manage and protect your app signing key" (recommended).
           Add yourself in the Testers tab (create an email list). Save and publish to internal testing.

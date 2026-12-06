@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "My Accounts & Household",
-  "short_name": "My Accounts & Household",
+  "name": "Daily Expenses and Events Journal",
+  "short_name": "Expenses Journal",
   "description": "Money tracker (expenses, income, reports, Google Drive backup) and household help register: attendance, payments, journal, planner.",
   "start_url": "./index.html",
   "scope": "./",

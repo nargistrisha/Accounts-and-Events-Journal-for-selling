@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Licence keys for Accounts & Events Journal. Needs only Node.js (https://nodejs.org). Works offline.
+/* Licence keys for Daily Expenses and Events Journal. Needs only Node.js (https://nodejs.org). Works offline.
  *
  *   node tools/license-tool.js init                       make your private/public key pair (ONCE)
  *   node tools/license-tool.js issue --name "Ravi Kumar" --device 1A2B-3C4D-5E6F-7A8B --plan yearly     key for ONE device, 1 year

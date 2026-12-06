@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws every app icon: Android launcher icons (6 background colours), Windows installer icon, web-app icons.
 Design: a big gold rupee coin, and a thick oblique purple ribbon with glitter that carries the two lines of words.
-The words come from icon-config.json  ->  {"line1": "Accounts", "line2": "& Events"}.  Change them there and rebuild.
+The words come from icon-config.json  ->  {"line1": "Expenses", "line2": "& Events"}.  Change them there and rebuild.
 Needs:  pip install pillow
 """
 import json, math, os, random, sys
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cfg = json.load(open(os.path.join(ROOT, 'icon-config.json'), encoding='utf-8'))
-LINE1 = (cfg.get('line1') or 'Accounts').strip()[:12]
+LINE1 = (cfg.get('line1') or 'Expenses').strip()[:12]
 LINE2 = (cfg.get('line2') or '& Events').strip()[:12]
 FONT = os.path.join(ROOT, 'tools', 'fonts', 'DejaVuSans-Bold.ttf')
 

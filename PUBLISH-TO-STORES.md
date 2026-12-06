@@ -10,7 +10,7 @@ Checked against the stores' own pages on 1 Dec 2026. Store rules change, so re-r
 2. **Host the policy at a public address.**
    - Easiest: keep this GitHub repository **public**. The *Deploy web app* workflow then publishes the policy at `https://YOUR-USERNAME.github.io/YOUR-REPO/privacy-policy.html` (GitHub Pages: Settings > Pages > Source = GitHub Actions).
    - If you make the repo private, a free GitHub account loses Pages. Put the policy on another free public page (for example Google Sites) and use that address instead.
-3. **Pick one app name** and use it in both stores. The Android app is called "Accounts & Events Journal" (25 characters, fits Play's 30-character limit). Windows uses "My Accounts and Events Journal". Make them match if you like (Android: `android/app/src/main/res/values/strings.xml`; Windows: `productName` and `displayName` in `windows/package.json` and `windows/store-build.json`).
+3. **App name.** The app is called **"Daily Expenses and Events Journal"** (33 characters). That is fine for the Microsoft Store and for the name under the app icon on the phone, but **Google Play's listing title is limited to 30 characters**, so in Play Console use a shorter title such as **"Daily Expenses & Events"** (23 characters). The name inside the app comes from `android/app/src/main/res/values/strings.xml` (Android) and `productName` / `displayName` in `windows/package.json` and `windows/store-build.json` (Windows). In Partner Center reserve the exact name "Daily Expenses and Events Journal"; the Store package must carry the same name.
 4. **Take screenshots** from the real apps (see sizes below) and keep the ₹ icon from `icons/icon-512.png`.
 
 ---
@@ -61,7 +61,7 @@ Checked against the stores' own pages on 1 Dec 2026. Store rules change, so re-r
    - **Icon search words** are sent to Iconify when the user searches for an icon.
    - Data is encrypted in transit (HTTPS). Users can delete data by clearing app data or uninstalling.
 7. **Store listing** (Grow > Store presence > Main store listing):
-   - **Title:** Accounts & Events Journal
+   - **Title (max 30 characters):** Daily Expenses & Events
    - **Short description (max 80):** Track household help attendance, wages, expenses, income and events.
    - **Full description (draft):** *One private app for your household records. Keep attendance, leave and payments for your household help, plan chores and important dates, write an events journal, and track daily expenses and income across cash, cards, bank and UPI. Works offline. Your data stays on your phone. Optional fingerprint or screen-lock privacy, optional backup to your own Google account, and your choice of app icon colour.*
    - **Category:** Finance or Productivity.
